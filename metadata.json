@@ -1,0 +1,6 @@
+{
+  "name": "PokeRealm",
+  "description": "An explorable Pokémon adventure featuring animated wild forests, GO-style catching, shiny encounters, real-time UNITE-inspired battles, tactical Duel boards, trainer XP progression, Mega Stone Island, and cloud-saved Pokédex.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

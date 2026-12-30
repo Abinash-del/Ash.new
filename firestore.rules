@@ -1,0 +1,395 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTrainerProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+        data.trainerLevel is int && data.trainerLevel >= 1 && data.trainerLevel <= 50 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+        data.starterId is int && data.starterId >= 1 && data.starterId <= 1025 &&
+        data.pokeBalls is int && data.pokeBalls >= 0 && data.pokeBalls <= 9999 &&
+        data.greatBalls is int && data.greatBalls >= 0 && data.greatBalls <= 9999 &&
+        data.ultraBalls is int && data.ultraBalls >= 0 && data.ultraBalls <= 9999 &&
+        data.masterBalls is int && data.masterBalls >= 0 && data.masterBalls <= 999 &&
+        data.hairStyle is int && data.hairStyle >= 0 && data.hairStyle <= 5 &&
+        data.outfitColor is int && data.outfitColor >= 0 && data.outfitColor <= 5 &&
+        data.capColor is int && data.capColor >= 0 && data.capColor <= 5 &&
+        data.throwStyle is int && data.throwStyle >= 0 && data.throwStyle <= 3 &&
+        data.activePartnerId is string && data.activePartnerId.size() <= 128 &&
+        data.megaIslandUnlocked is bool &&
+        data.battleWins is int && data.battleWins >= 0 && data.battleWins <= 100000 &&
+        data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 100000 &&
+        data.totalCatches is int && data.totalCatches >= 0 && data.totalCatches <= 100000 &&
+        data.totalShinies is int && data.totalShinies >= 0 && data.totalShinies <= 100000 &&
+        data.megaStones is list && data.megaStones.size() <= 20 &&
+        (data.megaStones.size() == 0 || data.megaStones[0] is string) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCaughtCreature(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.speciesId is int && data.speciesId >= 1 && data.speciesId <= 1025 &&
+        data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 30 &&
+        data.level is int && data.level >= 1 && data.level <= 100 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+        data.friendship is int && data.friendship >= 0 && data.friendship <= 255 &&
+        data.shiny is bool &&
+        data.inTeam is bool &&
+        data.megaUnlocked is bool &&
+        data.maxHp is int && data.maxHp >= 1 && data.maxHp <= 9999 &&
+        data.attackStat is int && data.attackStat >= 1 && data.attackStat <= 999 &&
+        data.defenseStat is int && data.defenseStat >= 1 && data.defenseStat <= 999 &&
+        data.speedStat is int && data.speedStat >= 1 && data.speedStat <= 999 &&
+        data.wins is int && data.wins >= 0 && data.wins <= 100000 &&
+        data.biomeCaught is string && data.biomeCaught.size() >= 1 && data.biomeCaught.size() <= 40 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPokedexEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.speciesId is int && data.speciesId >= 1 && data.speciesId <= 1025 &&
+        data.seen is bool &&
+        data.caught is bool &&
+        data.shinySeen is bool &&
+        data.shinyCaught is bool &&
+        data.megaSeen is bool &&
+        data.catchCount is int && data.catchCount >= 0 && data.catchCount <= 100000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuestProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.questKey is string && data.questKey.size() >= 1 && data.questKey.size() <= 60 &&
+        data.progress is int && data.progress >= 0 && data.progress <= 100000 &&
+        data.target is int && data.target >= 1 && data.target <= 100000 &&
+        data.completed is bool &&
+        data.claimed is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLeaderboardEntry(data, entryId) {
+      return data.userId is string && data.userId == entryId &&
+        data.visibility == 'PUBLIC' &&
+        data.trainerName is string && data.trainerName.size() >= 1 && data.trainerName.size() <= 32 &&
+        data.trainerLevel is int && data.trainerLevel >= 1 && data.trainerLevel <= 50 &&
+        data.battleWins is int && data.battleWins >= 0 && data.battleWins <= 100000 &&
+        data.duelWins is int && data.duelWins >= 0 && data.duelWins <= 100000 &&
+        data.pokedexCount is int && data.pokedexCount >= 0 && data.pokedexCount <= 1025 &&
+        data.shinyCount is int && data.shinyCount >= 0 && data.shinyCount <= 10000 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Trainer private profile
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll([
+          'userId', 'displayName', 'trainerLevel', 'xp', 'coins', 'starterId',
+          'pokeBalls', 'greatBalls', 'ultraBalls', 'masterBalls',
+          'hairStyle', 'outfitColor', 'capColor', 'throwStyle',
+          'activePartnerId', 'megaIslandUnlocked', 'battleWins', 'duelWins',
+          'totalCatches', 'totalShinies', 'megaStones', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'displayName', 'trainerLevel', 'xp', 'coins', 'starterId',
+          'pokeBalls', 'greatBalls', 'ultraBalls', 'masterBalls',
+          'hairStyle', 'outfitColor', 'capColor', 'throwStyle',
+          'activePartnerId', 'megaIslandUnlocked', 'battleWins', 'duelWins',
+          'totalCatches', 'totalShinies', 'megaStones', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTrainerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidTrainerProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'trainerLevel', 'xp', 'coins', 'starterId',
+          'pokeBalls', 'greatBalls', 'ultraBalls', 'masterBalls',
+          'hairStyle', 'outfitColor', 'capColor', 'throwStyle',
+          'activePartnerId', 'megaIslandUnlocked', 'battleWins', 'duelWins',
+          'totalCatches', 'totalShinies', 'megaStones', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Caught creatures subcollection
+      match /creatures/{creatureId} {
+        allow get: if isOwner(userId) && isValidId(creatureId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(creatureId) &&
+          incoming().keys().hasAll([
+            'userId', 'speciesId', 'nickname', 'level', 'xp', 'friendship',
+            'shiny', 'inTeam', 'megaUnlocked', 'maxHp', 'attackStat',
+            'defenseStat', 'speedStat', 'wins', 'biomeCaught', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'speciesId', 'nickname', 'level', 'xp', 'friendship',
+            'shiny', 'inTeam', 'megaUnlocked', 'maxHp', 'attackStat',
+            'defenseStat', 'speedStat', 'wins', 'biomeCaught', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidCaughtCreature(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(creatureId) &&
+          isValidCaughtCreature(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().shiny == existing().shiny &&
+          incoming().biomeCaught == existing().biomeCaught &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'speciesId', 'nickname', 'level', 'xp', 'friendship', 'inTeam',
+            'megaUnlocked', 'maxHp', 'attackStat', 'defenseStat', 'speedStat',
+            'wins', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(creatureId);
+      }
+
+      // Pokedex subcollection
+      match /pokedex/{speciesDocId} {
+        allow get: if isOwner(userId) && isValidId(speciesDocId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(speciesDocId) &&
+          incoming().keys().hasAll([
+            'userId', 'speciesId', 'seen', 'caught', 'shinySeen',
+            'shinyCaught', 'megaSeen', 'catchCount', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'speciesId', 'seen', 'caught', 'shinySeen',
+            'shinyCaught', 'megaSeen', 'catchCount', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidPokedexEntry(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(speciesDocId) &&
+          isValidPokedexEntry(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().speciesId == existing().speciesId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'seen', 'caught', 'shinySeen', 'shinyCaught',
+            'megaSeen', 'catchCount', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(speciesDocId);
+      }
+
+      // Quest progress subcollection
+      match /quests/{questId} {
+        allow get: if isOwner(userId) && isValidId(questId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(questId) &&
+          incoming().keys().hasAll([
+            'userId', 'questKey', 'progress', 'target',
+            'completed', 'claimed', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'questKey', 'progress', 'target',
+            'completed', 'claimed', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidQuestProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(questId) &&
+          isValidQuestProgress(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().questKey == existing().questKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'progress', 'target', 'completed', 'claimed', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(questId);
+      }
+    }
+
+    // Public non-PII competitive leaderboard (owner writes their own doc keyed by UID)
+    match /leaderboard/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && resource.data.visibility == 'PUBLIC';
+
+      allow create: if isOwner(entryId) &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll([
+          'userId', 'visibility', 'trainerName', 'trainerLevel',
+          'battleWins', 'duelWins', 'pokedexCount', 'shinyCount', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'visibility', 'trainerName', 'trainerLevel',
+          'battleWins', 'duelWins', 'pokedexCount', 'shinyCount', 'updatedAt'
+        ]) &&
+        isValidLeaderboardEntry(incoming(), entryId);
+
+      allow update: if isOwner(entryId) &&
+        isValidId(entryId) &&
+        isValidLeaderboardEntry(incoming(), entryId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'visibility', 'trainerName', 'trainerLevel',
+          'battleWins', 'duelWins', 'pokedexCount', 'shinyCount', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(entryId) && isValidId(entryId);
+    }
+
+    function isValidTradeListing(data) {
+      return data.sellerUid is string && data.sellerUid.size() >= 1 && data.sellerUid.size() <= 128 &&
+        data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 32 &&
+        data.offeredSpeciesId is int && data.offeredSpeciesId >= 1 && data.offeredSpeciesId <= 1025 &&
+        data.offeredLevel is int && data.offeredLevel >= 1 && data.offeredLevel <= 100 &&
+        data.offeredShiny is bool &&
+        data.wantedType is string && data.wantedType.size() >= 1 && data.wantedType.size() <= 20 &&
+        data.status in ['OPEN', 'ACCEPTED', 'COMPLETED', 'CANCELLED'] &&
+        data.buyerUid is string && data.buyerUid.size() <= 128 &&
+        data.buyerName is string && data.buyerName.size() <= 32 &&
+        data.buyerSpeciesId is int && data.buyerSpeciesId >= 0 && data.buyerSpeciesId <= 1025 &&
+        data.buyerLevel is int && data.buyerLevel >= 0 && data.buyerLevel <= 100 &&
+        data.buyerShiny is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCoopPresence(data, entryId) {
+      return data.userId is string && data.userId == entryId &&
+        data.visibility == 'PUBLIC' &&
+        data.trainerName is string && data.trainerName.size() >= 1 && data.trainerName.size() <= 32 &&
+        data.trainerLevel is int && data.trainerLevel >= 1 && data.trainerLevel <= 50 &&
+        data.currentBiomeId is string && data.currentBiomeId.size() >= 1 && data.currentBiomeId.size() <= 40 &&
+        data.currentWeather is string && data.currentWeather.size() >= 1 && data.currentWeather.size() <= 24 &&
+        data.eventClears is int && data.eventClears >= 0 && data.eventClears <= 100000 &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Live Cloud Pokemon Trading Board (Open Listing -> Offer -> Owner Claim handshake)
+    match /tradeListings/{tradeId} {
+      allow get: if isSignedIn() && isValidId(tradeId);
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+        isValidId(tradeId) &&
+        incoming().keys().hasAll([
+          'sellerUid', 'sellerName', 'offeredSpeciesId', 'offeredLevel', 'offeredShiny',
+          'wantedType', 'status', 'buyerUid', 'buyerName', 'buyerSpeciesId', 'buyerLevel',
+          'buyerShiny', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'sellerUid', 'sellerName', 'offeredSpeciesId', 'offeredLevel', 'offeredShiny',
+          'wantedType', 'status', 'buyerUid', 'buyerName', 'buyerSpeciesId', 'buyerLevel',
+          'buyerShiny', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidTradeListing(incoming()) &&
+        incoming().sellerUid == request.auth.uid &&
+        incoming().status == 'OPEN' &&
+        incoming().buyerUid == '' &&
+        incoming().buyerSpeciesId == 0;
+
+      allow update: if isSignedIn() &&
+        isValidId(tradeId) &&
+        isValidTradeListing(incoming()) &&
+        incoming().sellerUid == existing().sellerUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            existing().status == 'OPEN' &&
+            existing().sellerUid != request.auth.uid &&
+            incoming().status == 'ACCEPTED' &&
+            incoming().buyerUid == request.auth.uid &&
+            incoming().buyerSpeciesId >= 1 &&
+            incoming().buyerLevel >= 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'buyerUid', 'buyerName', 'buyerSpeciesId', 'buyerLevel', 'buyerShiny', 'updatedAt'
+            ])
+          ) ||
+          (
+            existing().status == 'ACCEPTED' &&
+            existing().sellerUid == request.auth.uid &&
+            incoming().status == 'COMPLETED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          ) ||
+          (
+            existing().status == 'OPEN' &&
+            existing().sellerUid == request.auth.uid &&
+            incoming().status == 'CANCELLED' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidId(tradeId) &&
+        existing().sellerUid == request.auth.uid &&
+        existing().status in ['OPEN', 'CANCELLED', 'COMPLETED'];
+    }
+
+    // Co-Op Island Presence & Shared Event Progress (public non-PII status card)
+    match /coopPresence/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId);
+      allow list: if isSignedIn() && resource.data.visibility == 'PUBLIC';
+
+      allow create: if isOwner(entryId) &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll([
+          'userId', 'visibility', 'trainerName', 'trainerLevel',
+          'currentBiomeId', 'currentWeather', 'eventClears', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'visibility', 'trainerName', 'trainerLevel',
+          'currentBiomeId', 'currentWeather', 'eventClears', 'updatedAt'
+        ]) &&
+        isValidCoopPresence(incoming(), entryId);
+
+      allow update: if isOwner(entryId) &&
+        isValidId(entryId) &&
+        isValidCoopPresence(incoming(), entryId) &&
+        incoming().userId == existing().userId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'visibility', 'trainerName', 'trainerLevel',
+          'currentBiomeId', 'currentWeather', 'eventClears', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(entryId) && isValidId(entryId);
+    }
+  }
+}

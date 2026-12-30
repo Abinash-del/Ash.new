@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "TrainerProfile": {
+      "title": "TrainerProfile",
+      "description": "Private trainer progression, inventory, customization, and Mega Stone unlock state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owning trainer." },
+        "displayName": { "type": "string", "description": "Trainer display name (1-32 chars)." },
+        "trainerLevel": { "type": "integer", "description": "Trainer level (1-50)." },
+        "xp": { "type": "integer", "description": "Total accumulated trainer XP." },
+        "coins": { "type": "integer", "description": "In-game PokeCoins balance." },
+        "starterId": { "type": "integer", "description": "Chosen starter species ID." },
+        "pokeBalls": { "type": "integer", "description": "Standard Poke Ball inventory count." },
+        "greatBalls": { "type": "integer", "description": "Great Ball inventory count." },
+        "ultraBalls": { "type": "integer", "description": "Ultra Ball inventory count." },
+        "masterBalls": { "type": "integer", "description": "Master Ball inventory count." },
+        "hairStyle": { "type": "integer", "description": "Customization hair style index (0-5)." },
+        "outfitColor": { "type": "integer", "description": "Customization outfit color index (0-5)." },
+        "capColor": { "type": "integer", "description": "Customization cap color index (0-5)." },
+        "throwStyle": { "type": "integer", "description": "Pokeball throw animation style (0-3)." },
+        "activePartnerId": { "type": "string", "description": "Document ID of active partner creature." },
+        "megaIslandUnlocked": { "type": "boolean", "description": "Whether Mega Stone Island unlock cinematic was achieved." },
+        "battleWins": { "type": "integer", "description": "Total real-time battle wins." },
+        "duelWins": { "type": "integer", "description": "Total strategic duel board wins." },
+        "totalCatches": { "type": "integer", "description": "Total wild catches." },
+        "totalShinies": { "type": "integer", "description": "Total shiny catches." },
+        "megaStones": { "type": "array", "description": "Bounded list of collected Mega Stone IDs (max 20)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "userId", "displayName", "trainerLevel", "xp", "coins", "starterId",
+        "pokeBalls", "greatBalls", "ultraBalls", "masterBalls",
+        "hairStyle", "outfitColor", "capColor", "throwStyle",
+        "activePartnerId", "megaIslandUnlocked", "battleWins", "duelWins",
+        "totalCatches", "totalShinies", "megaStones", "createdAt", "updatedAt"
+      ]
+    },
+    "CaughtCreature": {
+      "title": "CaughtCreature",
+      "description": "Individual caught creature belonging to a trainer with stats, level, friendship, and shiny state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owning trainer UID." },
+        "speciesId": { "type": "integer", "description": "National Pokedex species ID." },
+        "nickname": { "type": "string", "description": "Creature display name or nickname." },
+        "level": { "type": "integer", "description": "Creature level (1-100)." },
+        "xp": { "type": "integer", "description": "Creature XP." },
+        "friendship": { "type": "integer", "description": "Friendship bond (0-255)." },
+        "shiny": { "type": "boolean", "description": "True if shiny color variant." },
+        "inTeam": { "type": "boolean", "description": "True if placed in active 6-slot team." },
+        "megaUnlocked": { "type": "boolean", "description": "True if corresponding Mega Stone is bound." },
+        "maxHp": { "type": "integer", "description": "Maximum HP stat." },
+        "attackStat": { "type": "integer", "description": "Attack power stat." },
+        "defenseStat": { "type": "integer", "description": "Defense stat." },
+        "speedStat": { "type": "integer", "description": "Speed stat." },
+        "wins": { "type": "integer", "description": "Battle victories for this creature." },
+        "biomeCaught": { "type": "string", "description": "Biome where caught." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "userId", "speciesId", "nickname", "level", "xp", "friendship",
+        "shiny", "inTeam", "megaUnlocked", "maxHp", "attackStat", "defenseStat",
+        "speedStat", "wins", "biomeCaught", "createdAt", "updatedAt"
+      ]
+    },
+    "PokedexEntry": {
+      "title": "PokedexEntry",
+      "description": "Seen, caught, shiny, and Mega tracking record per species.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owning trainer UID." },
+        "speciesId": { "type": "integer", "description": "National Pokedex species ID." },
+        "seen": { "type": "boolean", "description": "True if encountered." },
+        "caught": { "type": "boolean", "description": "True if caught." },
+        "shinySeen": { "type": "boolean", "description": "True if shiny variant encountered." },
+        "shinyCaught": { "type": "boolean", "description": "True if shiny variant caught." },
+        "megaSeen": { "type": "boolean", "description": "True if Mega form activated or seen." },
+        "catchCount": { "type": "integer", "description": "Number of times caught." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "userId", "speciesId", "seen", "caught", "shinySeen", "shinyCaught",
+        "megaSeen", "catchCount", "createdAt", "updatedAt"
+      ]
+    },
+    "QuestProgress": {
+      "title": "QuestProgress",
+      "description": "Daily, forest, legendary, and Mega Stone quest tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owning trainer UID." },
+        "questKey": { "type": "string", "description": "Quest identifier key." },
+        "progress": { "type": "integer", "description": "Current objective count." },
+        "target": { "type": "integer", "description": "Target objective count." },
+        "completed": { "type": "boolean", "description": "True if objective met." },
+        "claimed": { "type": "boolean", "description": "True if reward claimed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": ["userId", "questKey", "progress", "target", "completed", "claimed", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Non-PII public ranking card for competitive trainers.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owning trainer UID." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Explicit visibility flag." },
+        "trainerName": { "type": "string", "description": "Public display name." },
+        "trainerLevel": { "type": "integer", "description": "Trainer level (1-50)." },
+        "battleWins": { "type": "integer", "description": "Real-time battle wins." },
+        "duelWins": { "type": "integer", "description": "Duel board wins." },
+        "pokedexCount": { "type": "integer", "description": "Unique species caught." },
+        "shinyCount": { "type": "integer", "description": "Total shiny species caught." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "userId", "visibility", "trainerName", "trainerLevel", "battleWins",
+        "duelWins", "pokedexCount", "shinyCount", "updatedAt"
+      ]
+    },
+    "TradeListing": {
+      "title": "TradeListing",
+      "description": "Shared cloud trade board listing using an Open -> Accepted -> Completed handshake.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string", "description": "Firebase Auth UID of the seller." },
+        "sellerName": { "type": "string", "description": "Public trainer name of seller." },
+        "offeredSpeciesId": { "type": "integer", "description": "Species ID offered by seller." },
+        "offeredLevel": { "type": "integer", "description": "Level of offered Pokemon." },
+        "offeredShiny": { "type": "boolean", "description": "True if offered Pokemon is shiny." },
+        "wantedType": { "type": "string", "description": "Preferred elemental type in exchange." },
+        "status": { "type": "string", "enum": ["OPEN", "ACCEPTED", "COMPLETED", "CANCELLED"], "description": "Trade lifecycle status." },
+        "buyerUid": { "type": "string", "description": "Firebase Auth UID of accepting buyer." },
+        "buyerName": { "type": "string", "description": "Public trainer name of buyer." },
+        "buyerSpeciesId": { "type": "integer", "description": "Species ID offered by buyer." },
+        "buyerLevel": { "type": "integer", "description": "Level of buyer Pokemon." },
+        "buyerShiny": { "type": "boolean", "description": "True if buyer Pokemon is shiny." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "sellerUid", "sellerName", "offeredSpeciesId", "offeredLevel", "offeredShiny",
+        "wantedType", "status", "buyerUid", "buyerName", "buyerSpeciesId", "buyerLevel",
+        "buyerShiny", "createdAt", "updatedAt"
+      ]
+    },
+    "CoopPresence": {
+      "title": "CoopPresence",
+      "description": "Public non-PII island presence and cooperative event clear counter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owning trainer UID." },
+        "visibility": { "type": "string", "enum": ["PUBLIC"], "description": "Explicit visibility flag." },
+        "trainerName": { "type": "string", "description": "Public display name." },
+        "trainerLevel": { "type": "integer", "description": "Trainer level (1-50)." },
+        "currentBiomeId": { "type": "string", "description": "Island ID currently explored." },
+        "currentWeather": { "type": "string", "description": "Current weather condition on island." },
+        "eventClears": { "type": "integer", "description": "Total co-op raid event clears contributed." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": [
+        "userId", "visibility", "trainerName", "trainerLevel",
+        "currentBiomeId", "currentWeather", "eventClears", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TrainerProfile" },
+      "description": "Private trainer profile document scoped to owner UID."
+    },
+    "/users/{userId}/creatures/{creatureId}": {
+      "schema": { "$ref": "#/entities/CaughtCreature" },
+      "description": "Trainer's caught creature box and active 6-creature team."
+    },
+    "/users/{userId}/pokedex/{speciesDocId}": {
+      "schema": { "$ref": "#/entities/PokedexEntry" },
+      "description": "Trainer's seen, caught, shiny, and Mega Pokedex entries."
+    },
+    "/users/{userId}/quests/{questId}": {
+      "schema": { "$ref": "#/entities/QuestProgress" },
+      "description": "Trainer's daily, exploration, legendary, and Mega Stone quest states."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public non-PII competitive trainer leaderboard keyed by user UID."
+    },
+    "/tradeListings/{tradeId}": {
+      "schema": { "$ref": "#/entities/TradeListing" },
+      "description": "Shared Guild Notice Board trade listings with zero-trust handshake rules."
+    },
+    "/coopPresence/{entryId}": {
+      "schema": { "$ref": "#/entities/CoopPresence" },
+      "description": "Live co-op trainer presence and shared raid event clears keyed by UID."
+    }
+  }
+}
